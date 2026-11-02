@@ -1,0 +1,29 @@
+# Simulation binaries and waveform dumps
+sim/
+*.vcd
+*.sim
+*.out
+*.vvp
+
+# Build & Temporary tools
+.freebuff/
+.cloud-attachments/
+*.log
+
+# Stale status notes
+cpu_project_status.md
+cpu_project_status_modified.md
+
+# Scratch / AI notes
+important stuff/claude/
+
+# Docs directory: ignore everything except the official SVG diagram and TeX schematic
+docs/*
+!docs/cpu_datapath.svg
+!docs/processor_schematic.tex
+
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.bak

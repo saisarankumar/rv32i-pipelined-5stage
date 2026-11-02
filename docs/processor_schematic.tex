@@ -1,0 +1,194 @@
+\documentclass[border=15pt,tikz]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, backgrounds, fit}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    >=Stealth,
+    node distance=1.2cm and 1.5cm,
+    % Box styles
+    block/.style={rectangle, draw=black!70, fill=white, rounded corners=3pt, line width=1pt, minimum width=2.4cm, minimum height=1.6cm, align=center, inner sep=5pt},
+    seqblock/.style={rectangle, draw=teal!80!black, fill=teal!8, rounded corners=3pt, line width=1.4pt, minimum width=2.4cm, minimum height=1.8cm, align=center, inner sep=5pt},
+    mux/.style={trapezium, draw=purple!80!black, fill=purple!8, line width=1pt, minimum width=1.2cm, trapezium angle=75, shape border rotate=270, inner sep=3pt, align=center},
+    adder/.style={circle, draw=orange!80!black, fill=orange!10, line width=1pt, inner sep=2pt, minimum size=0.9cm, align=center},
+    ctrl/.style={rectangle, draw=yellow!60!black, fill=yellow!12, rounded corners=3pt, line width=1pt, minimum width=2.2cm, minimum height=1.4cm, align=center, inner sep=4pt},
+    % Line styles
+    datawire/.style={draw=blue!75!black, line width=1.2pt, ->},
+    buswire/.style={draw=blue!85!black, line width=1.8pt, ->},
+    ctrlwire/.style={draw=red!70!black, dashed, line width=1pt, ->},
+    clkreset/.style={draw=gray!70, line width=0.8pt, ->},
+    feedback/.style={draw=magenta!85!black, line width=1.8pt, ->},
+    % Annotation style
+    buslabel/.style={fill=white, inner sep=1pt, text=blue!70!black, font=\tiny\ttfamily},
+    ctrllabel/.style={fill=white, inner sep=1pt, text=red!70!black, font=\tiny\sffamily}
+]
+
+% ==============================================================================
+% 1. FETCH STAGE (IF)
+% ==============================================================================
+\node[seqblock] (pc) at (0, 0) {\textbf{PC}\\\scriptsize (Program Counter)\\\tiny \textit{always\_ff @posedge}};
+\node[adder, above=1.8cm of pc] (add4) {\textbf{+4}};
+
+\node[block, right=2.2cm of pc] (imem) {\textbf{Instruction}\\\textbf{Memory}\\\scriptsize 4096 $\times$ 32\\\tiny (Combinational Read)};
+
+% ==============================================================================
+% 2. DECODE STAGE (ID)
+% ==============================================================================
+\node[ctrl, right=2.0cm of imem, yshift=2.6cm] (idec) {\textbf{Instruction}\\\textbf{Decoder}\\\scriptsize (Control Unit)};
+\node[seqblock, right=2.0cm of imem, yshift=-0.5cm, minimum height=2.8cm, minimum width=2.6cm] (rf) {\textbf{Register File}\\\scriptsize 32 $\times$ 32\\\tiny $x0 \equiv 0$\\\tiny 2 Async Reads\\\tiny 1 Sync Write};
+\node[block, below=1.2cm of rf, minimum height=1.4cm] (immgen) {\textbf{Immediate}\\\textbf{Generator}\\\scriptsize (imm\_gen)};
+
+% ==============================================================================
+% 3. EXECUTE STAGE (EX)
+% ==============================================================================
+\node[mux, right=1.8cm of rf.north east, yshift=-0.4cm] (mux_alua) {\tiny Mux\\$A$};
+\node[mux, right=1.8cm of rf.south east, yshift=-0.2cm] (mux_alub) {\tiny Mux\\$B$};
+
+\node[ctrl, right=2.2cm of idec] (adec) {\textbf{ALU}\\\textbf{Decoder}\\\scriptsize (alu\_decoder)};
+
+\node[block, right=1.8cm of mux_alua, yshift=-0.8cm, minimum height=2.6cm, minimum width=2.2cm] (alu) {\textbf{ALU}\\\scriptsize 32-bit Core\\\tiny ADD/SUB/AND/OR\\\tiny XOR/SLL/SRL/SRA\\\tiny SLT/SLTU};
+
+\node[block, right=2.2cm of alu, yshift=1.2cm, minimum height=1.3cm] (bcond) {\textbf{branch\_cond}\\\scriptsize funct3, zero, LSB};
+
+\node[adder, right=2.2cm of alu, yshift=-1.6cm] (pc_target_adder) {\textbf{+}};
+\node[right=0.2cm of pc_target_adder, font=\tiny\sffamily] {\textbf{PC Target Adder}};
+
+% ==============================================================================
+% 4. MEMORY STAGE (MEM)
+% ==============================================================================
+\node[block, right=4.5cm of alu, yshift=-0.4cm, minimum height=1.5cm] (store_unit) {\textbf{store\_unit}\\\scriptsize Align \& Byte Enable\\\tiny rs2\_data, funct3, addr[1:0]};
+
+\node[seqblock, right=1.8cm of store_unit, yshift=0.3cm, minimum height=2.6cm, minimum width=2.6cm] (dmem) {\textbf{Data Memory}\\\scriptsize (data\_memory)\\\tiny 4 Banks (4 $\times$ 8-bit)\\\tiny Sync Write, Async Read};
+
+\node[block, right=1.8cm of dmem, yshift=0.3cm, minimum height=1.5cm] (load_align) {\textbf{load\_align\_unit}\\\scriptsize Slicing \& Extension\\\tiny LB/LBU/LH/LHU/LW};
+
+% ==============================================================================
+% 5. WRITE-BACK STAGE (WB) & PC SELECTION
+% ==============================================================================
+\node[mux, right=1.8cm of load_align, yshift=-0.3cm, minimum height=2.2cm] (rmux) {\tiny Result\\Mux};
+
+\node[mux, left=2.0cm of pc, yshift=0.8cm, shape border rotate=90, minimum height=2.2cm] (pcmux) {\tiny PC\\Mux};
+
+% ==============================================================================
+% WIRES & SIGNALS
+% ==============================================================================
+
+% Global Clock & Reset
+\draw[clkreset] (-1.0, -1.8) node[left] {CLK} -| (pc.south);
+\draw[clkreset] (-1.0, -1.8) -| ($(rf.south)-(0.4, 0)$);
+\draw[clkreset] (-1.0, -1.8) -| ($(dmem.south)-(0.4, 0)$);
+
+\draw[clkreset, dashed] (-1.0, -2.1) node[left] {RESET} -| ($(pc.south)+(0.4, 0)$);
+
+% PC -> PC+4 & Instruction Memory & Target Adder
+\draw[buswire] (pc.east) -- (imem.west) node[midway, above, buslabel] {current\_pc[31:0]};
+
+\draw[buswire] ($(pc.east)+(0.8, 0)$) |- (add4.west);
+\draw[buswire] ($(pc.east)+(0.8, 0)$) |- ($(pc_target_adder.west)-(0.5, 0)$) -- (pc_target_adder.west) node[near end, above, buslabel] {pc};
+
+\draw[buswire] (add4.east) -- ++(0.5,0) |- ($(pcmux.west)+(0, 0.4)$) node[pos=0.8, above, buslabel] {pc\_plus4};
+\draw[buswire] (add4.east) -- ++(0.5,0) -- ++(0, 4.2cm) -| ($(rmux.east)+(1.0, 0)$) |- ($(rmux.south west)+(0, 0.3)$) node[pos=0.9, above, buslabel] {pc\_plus4};
+
+% Instruction Slicing
+\draw[buswire] (imem.east) -- ++(0.6,0) coordinate (instr_split);
+\node[above=0.05cm of instr_split, font=\tiny\ttfamily\bfseries, text=blue!80!black] {instruction[31:0]};
+
+\draw[buswire] (instr_split) |- ($(idec.west)+(0, 0.2)$) node[pos=0.8, above, buslabel] {opcode[6:0]};
+\draw[buswire] (instr_split) |- ($(idec.west)-(0, 0.2)$) node[pos=0.8, below, buslabel] {funct3[14:12]};
+\draw[buswire] (instr_split) |- ($(rf.west)+(0, 0.8)$) node[pos=0.8, above, buslabel] {rs1[19:15]};
+\draw[buswire] (instr_split) |- ($(rf.west)+(0, 0.2)$) node[pos=0.8, above, buslabel] {rs2[24:20]};
+\draw[buswire] (instr_split) |- ($(rf.west)-(0, 0.6)$) node[pos=0.8, above, buslabel] {rd[11:7]};
+\draw[buswire] (instr_split) |- (immgen.west) node[pos=0.8, above, buslabel] {instr[31:0]};
+
+% Decoder Control Lines
+\draw[ctrlwire] (idec.east) -- ++(0.6, 0) |- (adec.west) node[pos=0.8, above, ctrllabel] {opcode[6:0]};
+\draw[ctrlwire] ($(idec.east)+(0.6, 0)$) |- ($(adec.west)+(0, 0.3)$) node[pos=0.8, above, ctrllabel] {funct3, funct7};
+
+\draw[ctrlwire] ($(idec.south)-(0.6, 0)$) |- ($(rf.north)-(0.4, 0)$) node[pos=0.7, right, ctrllabel] {RegWrite};
+\draw[ctrlwire] ($(idec.south)-(0.2, 0)$) |- (mux_alua.north) node[pos=0.7, right, ctrllabel] {ALUSrcA};
+\draw[ctrlwire] ($(idec.south)+(0.2, 0)$) |- (mux_alub.north) node[pos=0.7, right, ctrllabel] {ALUSrc};
+\draw[ctrlwire] ($(idec.south)+(0.6, 0)$) -- ++(0, -0.4) -| (immgen.north) node[pos=0.8, right, ctrllabel] {ImmSel[2:0]};
+
+\draw[ctrlwire] (idec.east) -- ++(1.0, 0) |- ($(rmux.north)+(0, 0.3)$) -- (rmux.north) node[pos=0.8, above, ctrllabel] {ResultSrc[1:0]};
+\draw[ctrlwire] (idec.north) -- ++(0, 0.8) -| ($(dmem.north)+(0.4, 0)$) node[pos=0.8, above, ctrllabel] {MemWrite};
+
+% Register File Outputs
+\draw[buswire] ($(rf.east)+(0, 0.6)$) -- ++(0.5, 0) coordinate (rf_rd1);
+\draw[buswire] (rf_rd1) |- ($(mux_alua.south)-(0.2, 0.2)$) node[pos=0.7, above, buslabel] {read\_data1};
+\draw[buswire] ($(pc.east)+(0.8, 0)$) |- ($(mux_alua.south)+(0.2, -0.2)$) node[pos=0.7, below, buslabel] {pc};
+
+\draw[buswire] ($(rf.east)-(0, 0.6)$) -- ++(0.5, 0) coordinate (rf_rd2);
+\draw[buswire] (rf_rd2) |- ($(mux_alub.south)-(0.2, 0.2)$) node[pos=0.7, above, buslabel] {read\_data2};
+\draw[buswire] (rf_rd2) -- ++(0.5, 0) |- (store_unit.west) node[pos=0.8, above, buslabel] {rs2\_data};
+
+% Immediate Output
+\draw[buswire] (immgen.east) -- ++(0.8, 0) coordinate (imm_out);
+\draw[buswire] (imm_out) |- ($(mux_alub.south)+(0.2, -0.2)$) node[pos=0.7, below, buslabel] {imm[31:0]};
+\draw[buswire] (imm_out) |- ($(pc_target_adder.west)+(0, -0.2)$) node[pos=0.8, below, buslabel] {imm};
+\draw[buswire] (imm_out) -- ++(0.8, -1.8) -| ($(rmux.south west)+(0, 0.7)$) node[pos=0.8, above, buslabel] {imm (LUI)};
+
+% ALU Inputs & Execution
+\draw[buswire] (mux_alua.north east) -- (alu.160) node[midway, above, buslabel] {alu\_a};
+\draw[buswire] (mux_alub.north east) -- (alu.200) node[midway, below, buslabel] {alu\_b};
+\draw[ctrlwire] (adec.south) -- ++(0, -0.3) -| ($(alu.north)+(0.2, 0)$) node[pos=0.6, right, ctrllabel] {alu\_ctrl[3:0]};
+
+% ALU Outputs
+\draw[datawire] ($(alu.east)+(0, 0.6)$) -- (bcond.west) node[midway, above, buslabel] {zero};
+\draw[buswire] (alu.east) -- ++(0.8, 0) coordinate (alu_res);
+\node[above=0.05cm of alu_res, font=\tiny\ttfamily\bfseries, text=blue!80!black] {alu\_result[31:0]};
+
+\draw[datawire] (alu_res) |- ($(bcond.west)-(0, 0.4)$) node[pos=0.8, below, buslabel] {alu\_result[0] (lsb)};
+
+% Target Calculations
+\draw[buswire] (pc_target_adder.east) -- ++(0.8, 0) coordinate (pctarget);
+\node[right=0.05cm of pctarget, font=\tiny\ttfamily, text=blue!80!black] {pc\_imm\_sum};
+
+% Store Unit & Data Memory
+\draw[buswire] (alu_res) |- ($(store_unit.west)+(0, 0.3)$) node[pos=0.8, above, buslabel] {alu\_result};
+\draw[buswire] (alu_res) -- ++(2.2, 0) |- (dmem.west) node[pos=0.8, above, buslabel] {addr};
+
+\draw[ctrlwire] (store_unit.east) -- ($(dmem.west)+(0, -0.5)$) node[midway, above, ctrllabel] {be[3:0]};
+\draw[buswire] ($(store_unit.east)+(0, 0.4)$) -- ($(dmem.west)+(0, 0.4)$) node[midway, above, buslabel] {mem\_wdata};
+
+% Data Memory to Load Align & Result Mux
+\draw[buswire] (dmem.east) -- (load_align.west) node[midway, above, buslabel] {raw\_data};
+\draw[buswire] ($(alu_res)+(2.2, 0)$) -- ++(3.5, 0) |- ($(load_align.west)-(0, 0.4)$) node[pos=0.8, below, buslabel] {addr[1:0]};
+
+\draw[buswire] (load_align.east) -- ($(rmux.north west)-(0, 0.2)$) node[midway, above, buslabel] {load\_data};
+\draw[buswire] (alu_res) -- ++(2.2, 0) -- ++(0, -3.2) -| ($(rmux.south west)+(0, 1.2)$) node[pos=0.8, above, buslabel] {alu\_result};
+
+% Branch & Jump Control into PC MUX
+\draw[ctrlwire] (bcond.east) -- ++(0.5, 0) coordinate (btaken);
+\node[above=0.05cm of btaken, font=\tiny\sffamily, text=red!70!black] {branch\_taken};
+
+\draw[ctrlwire] (idec.north) -- ++(0, 1.4) coordinate (ctrl_top);
+\draw[ctrlwire] (ctrl_top) -| ($(pcmux.east)+(0.3, 0.4)$) -- ($(pcmux.east)+(0, 0.4)$) node[pos=0.8, above, ctrllabel] {Branch, Jump, is\_jalr};
+\draw[ctrlwire] (btaken) |- ($(pcmux.east)+(0.3, -0.4)$) -- ($(pcmux.east)+(0, -0.4)$) node[pos=0.8, below, ctrllabel] {branch\_taken};
+
+% JALR Target & PC Target into PC MUX
+\draw[buswire] (alu_res) -- ++(0.4, 0) |- ($(pcmux.north west)+(0, -0.4)$) node[pos=0.8, above, buslabel] {jalr\_target \{alu[31:1], 1'b0\}};
+\draw[buswire] (pctarget) |- ($(pcmux.north west)+(0, -0.8)$) node[pos=0.8, below, buslabel] {pc\_imm\_sum};
+
+% ==============================================================================
+% 6. THE TWO CRITICAL FEEDBACK LOOPS
+% ==============================================================================
+
+% Feedback 1: next_pc -> PC
+\draw[feedback] (pcmux.north) -- (pc.west) node[midway, above, font=\scriptsize\bfseries\ttfamily, text=magenta!85!black] {next\_pc[31:0]};
+
+% Feedback 2: write_data -> Register File
+\draw[feedback] (rmux.south) -- ++(0, -2.5) -- ++(-18.5, 0) |- ($(rf.south west)+(0, 0.4)$) 
+    node[pos=0.1, above, font=\scriptsize\bfseries\ttfamily, text=magenta!85!black] {write\_data[31:0] (Feedback to RF)};
+
+% Stage Grouping Backgrounds
+\begin{scope}[on background layer]
+    \node[draw=blue!40, fill=blue!2, dashed, rounded corners=8pt, fit=(pc)(imem)(add4), inner sep=12pt, label={[blue!70!black, font=\bfseries]above:(1) IF (Instruction Fetch)}] {};
+    \node[draw=purple!40, fill=purple!2, dashed, rounded corners=8pt, fit=(rf)(immgen)(idec), inner sep=12pt, label={[purple!70!black, font=\bfseries]above:(2) ID (Decode \& Reg Read)}] {};
+    \node[draw=orange!40, fill=orange!2, dashed, rounded corners=8pt, fit=(alu)(mux_alua)(mux_alub)(adec)(bcond)(pc_target_adder), inner sep=12pt, label={[orange!70!black, font=\bfseries]above:(3) EX (Execute \& Address Calc)}] {};
+    \node[draw=teal!40, fill=teal!2, dashed, rounded corners=8pt, fit=(store_unit)(dmem)(load_align), inner sep=12pt, label={[teal!70!black, font=\bfseries]above:(4) MEM (Data Memory \& Align)}] {};
+    \node[draw=pink!60!black, fill=pink!4, dashed, rounded corners=8pt, fit=(rmux)(pcmux), inner sep=12pt, label={[pink!70!black, font=\bfseries]above:(5) WB (Writeback \& Next PC)}] {};
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

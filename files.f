@@ -1,0 +1,16 @@
+rtl/alu.sv
+rtl/alu_decoder.sv
+rtl/branch_cond.sv
+rtl/cpu_top.sv
+rtl/data_memory.sv
+rtl/imm_gen.sv
+rtl/instruction_decoder.sv
+rtl/instruction_memory.sv
+rtl/load_align.sv
+rtl/pc.sv
+rtl/pc_mux.sv
+rtl/pc_target_adder.sv
+rtl/register_file.sv
+rtl/result_mux.sv
+rtl/store_unit.sv
+tb/cpu_top_tb.sv
