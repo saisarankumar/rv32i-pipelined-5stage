@@ -1,6 +1,31 @@
 # How to Run Programs on the RV32I Processor
 
-This guide explains how to run existing test programs, compile and run custom C programs, and generate custom `.hex` files from assembly using **RARS**.
+This guide explains how to install the required simulation tools, run existing test programs, compile and run custom C programs, and generate custom `.hex` files from assembly using **RARS**.
+
+---
+
+## 0. Prerequisites & Tool Installation
+
+To compile and simulate the SystemVerilog hardware, you need **Icarus Verilog** (`iverilog`) and **GTKWave**.
+
+### On Ubuntu / WSL2 / Debian (Recommended)
+```bash
+sudo apt update
+sudo apt install -y iverilog gtkwave build-essential
+
+# Optional: To compile C programs directly to RISC-V:
+sudo apt install -y gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
+```
+
+### On Windows
+1. Download the pre-built Icarus Verilog + GTKWave installer from [bleyer.org/icarus](https://bleyer.org/icarus/).
+2. During installation, make sure to check **"Add executable folder(s) to user PATH"**.
+*(Alternatively via Chocolatey: `choco install iverilog gtkwave`)*
+
+### On macOS
+```bash
+brew install icarus-verilog gtkwave
+```
 
 ---
 
