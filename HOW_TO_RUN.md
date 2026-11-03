@@ -6,30 +6,52 @@ This guide explains how to install the required simulation tools, run existing t
 
 ## 0. Prerequisites & Tool Installation
 
-To compile and simulate the SystemVerilog hardware, you need **Icarus Verilog** (`iverilog`) and **GTKWave**.
+### Required Tools (For Hardware Simulation)
+To compile and simulate the SystemVerilog hardware modules:
+* **Icarus Verilog (`iverilog`)**: Compiles SystemVerilog and executes simulation.
+* **GTKWave (`gtkwave`)**: Waveform viewer for inspecting signals and timing.
 
-### On Ubuntu / WSL2 / Debian (Recommended)
+#### On Ubuntu / WSL2 / Debian (Recommended)
 ```bash
 sudo apt update
 sudo apt install -y iverilog gtkwave build-essential
-
-# Optional: To compile C programs directly to RISC-V:
-sudo apt install -y gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
 ```
 
-### On Windows
+#### On Windows
 1. Download the pre-built Icarus Verilog + GTKWave installer from [bleyer.org/icarus](https://bleyer.org/icarus/).
-2. During installation, make sure to check **"Add executable folder(s) to user PATH"**.
+2. During installation, make sure to check **"Add executable folder(s) to user PATH"**.  
 *(Alternatively via Chocolatey: `choco install iverilog gtkwave`)*
 
-### On macOS
+#### On macOS
 ```bash
 brew install icarus-verilog gtkwave
 ```
 
+### Optional Tools
+* **(Optional) RISC-V GCC Toolchain (`gcc-riscv64-unknown-elf`):** Only needed if you want to compile bare-metal C code into `.hex` files from scratch. If you are just running the pre-assembled `.hex` files in `rtl/hex files/`, you do **not** need GCC.
+  ```bash
+  # Inside Ubuntu / WSL2:
+  sudo apt install -y gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
+  ```
+* **(Optional) FPGA & EDA Tools (Vivado / Quartus / ModelSim):** If you are synthesizing the design for an FPGA board or using an EDA suite, you do not need Icarus Verilog. Directly import the SystemVerilog files in `rtl/` and `constraints/Common_xdc_file.xdc`.
+
 ---
 
-## 1. Quickstart: Running Existing Hex Programs
+## 1. File Placement Guide (Where to Put Your Files)
+
+Use this quick-reference table to know where each file belongs:
+
+| File Type | Recommended Directory | How to Use / Run |
+|---|---|---|
+| **Custom `.hex` machine code** | `programs/` or `rtl/hex files/` | Run directly: `scripts\run_cpu.bat "path/to/file.hex"` (Windows) or `bash scripts/run_cpu.sh "path/to/file.hex"` (Linux/WSL) |
+| **C source code (`.c`)** | `programs/main.c` | Edit `programs/main.c`, then run `make` inside `programs/` |
+| **Assembly code (`.asm`)** | `assembly codes/` | Open in RARS, assemble, and dump as `.hex` (see Section 4) |
+| **Hardware modules (`.sv`)** | `rtl/` | Automatically picked up by `scripts/files.f` during compilation |
+| **FPGA Pin Constraints (`.xdc`)** | `constraints/` | Import `Common_xdc_file.xdc` into Xilinx Vivado for synthesis & bitstream generation |
+
+---
+
+## 2. Quickstart: Running Existing Hex Programs
 
 The processor includes pre-assembled test programs in `rtl/hex files/`.
 
@@ -55,7 +77,7 @@ bash scripts/run_cpu.sh "rtl/hex files/test_program.hex"
 
 ---
 
-## 2. Compiling and Running Custom C Programs
+## 3. Compiling and Running Custom C Programs
 
 The `programs/` folder contains a bare-metal C environment configured for this RV32I core.
 
@@ -85,7 +107,7 @@ The return value of your C `main()` function will be printed in register **`x10`
 
 ---
 
-## 3. Generating Custom Hex Files from Assembly Using RARS
+## 4. Generating Custom Hex Files from Assembly Using RARS
 
 If you write custom RISC-V assembly code, you can convert it into `.hex` files using **[RARS (RISC-V Assembler and Runtime Simulator)](https://github.com/TheThirdOne/rars)**:
 
@@ -104,7 +126,7 @@ If you write custom RISC-V assembly code, you can convert it into `.hex` files u
 
 ---
 
-## 4. Viewing Waveforms
+## 5. Viewing Waveforms
 
 After running any simulation, an execution waveform is generated at `sim/cpu_top/cpu_top_waves.vcd`.
 
