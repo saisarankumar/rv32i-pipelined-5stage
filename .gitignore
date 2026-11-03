@@ -4,6 +4,8 @@ sim/
 *.sim
 *.out
 *.vvp
+*.elf
+*.bin
 
 # Build & Temporary tools
 .freebuff/

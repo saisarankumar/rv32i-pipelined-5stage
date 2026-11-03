@@ -9,10 +9,10 @@ all: compile sim
 
 compile:
 	@mkdir -p $(SIM_DIR)/$(MODULE)
-	iverilog -g2012 -f files.f -o $(SIM_BIN)
+	iverilog -g2012 -f scripts/files.f -o $(SIM_BIN)
 
 sim: compile
-	vvp $(SIM_BIN)
+	vvp $(SIM_BIN) $(if $(HEX),+HEX="$(HEX)",)
 
 wave:
 	gtkwave $(WAVE_FILE)
