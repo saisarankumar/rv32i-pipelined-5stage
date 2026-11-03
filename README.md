@@ -25,7 +25,6 @@ An independent hardware design and verification of a 32-bit RISC-V (**RV32I Base
 ├── scripts/            # Build and simulation automation (run_cpu.bat, run_cpu.sh, files.f)
 ├── docs/               # Architecture diagrams (cpu_datapath.svg, processor_schematic.tex)
 ├── assembly codes/     # Sample RISC-V assembly programs
-├── constraints/        # FPGA pinout and timing constraints (Common_xdc_file.xdc)
 ├── important stuff/    # Architectural specifications and design notes
 ├── HOW_TO_RUN.md       # Complete guide on running C programs, hex files, and RARS
 └── Makefile            # Top-level Makefile for simulation and waveform viewing

@@ -33,7 +33,7 @@ brew install icarus-verilog gtkwave
   # Inside Ubuntu / WSL2:
   sudo apt install -y gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
   ```
-* **(Optional) FPGA & EDA Tools (Vivado / Quartus / ModelSim):** If you are synthesizing the design for an FPGA board or using an EDA suite, you do not need Icarus Verilog. Directly import the SystemVerilog files in `rtl/` and `constraints/Common_xdc_file.xdc`.
+* **(Optional) EDA Tools (Vivado / Quartus / ModelSim):** If you are synthesizing the design for an FPGA board or using an EDA suite, you do not need Icarus Verilog. Directly import the SystemVerilog files in `rtl/`.
 
 ---
 
@@ -47,7 +47,6 @@ Use this quick-reference table to know where each file belongs:
 | **C source code (`.c`)** | `programs/main.c` | Edit `programs/main.c`, then run `make` inside `programs/` |
 | **Assembly code (`.asm`)** | `assembly codes/` | Open in RARS, assemble, and dump as `.hex` (see Section 4) |
 | **Hardware modules (`.sv`)** | `rtl/` | Automatically picked up by `scripts/files.f` during compilation |
-| **FPGA Pin Constraints (`.xdc`)** | `constraints/` | Import `Common_xdc_file.xdc` into Xilinx Vivado for synthesis & bitstream generation |
 
 ---
 
