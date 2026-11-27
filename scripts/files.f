@@ -1,3 +1,4 @@
+rtl/address_decoder.sv
 rtl/alu.sv
 rtl/alu_decoder.sv
 rtl/branch_cond.sv
@@ -7,6 +8,8 @@ rtl/imm_gen.sv
 rtl/instruction_decoder.sv
 rtl/instruction_memory.sv
 rtl/load_align.sv
+rtl/mmio_controller.sv
+rtl/uart_tx.sv
 rtl/pc.sv
 rtl/pc_mux.sv
 rtl/pc_target_adder.sv

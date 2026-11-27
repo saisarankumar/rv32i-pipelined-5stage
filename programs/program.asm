@@ -5,43 +5,59 @@ program.elf:     file format elf32-littleriscv
 Disassembly of section .text:
 
 00000000 <_start>:
-   0:	00004137          	lui	x2,0x4
-   4:	ffc10113          	addi	x2,x2,-4 # 3ffc <_end+0x3f7c>
-   8:	070000ef          	jal	78 <main>
-   c:	00050793          	mv	x15,x10
+   0:	80000437          	lui	x8,0x80000
+   4:	800004b7          	lui	x9,0x80000
+   8:	02048493          	addi	x9,x9,32 # 80000020 <_end+0x7fffff80>
+   c:	000052b7          	lui	x5,0x5
+  10:	5aa28293          	addi	x5,x5,1450 # 55aa <_end+0x550a>
+  14:	00542023          	sw	x5,0(x8) # 80000000 <_end+0x7fffff60>
+  18:	32335937          	lui	x18,0x32335
+  1c:	65290913          	addi	x18,x18,1618 # 32335652 <_end+0x323355b2>
+  20:	02c000ef          	jal	4c <send_word>
+  24:	4b4f2937          	lui	x18,0x4b4f2
+  28:	04990913          	addi	x18,x18,73 # 4b4f2049 <_end+0x4b4f1fa9>
+  2c:	020000ef          	jal	4c <send_word>
+  30:	000a1937          	lui	x18,0xa1
+  34:	d2190913          	addi	x18,x18,-735 # a0d21 <_end+0xa0c81>
+  38:	014000ef          	jal	4c <send_word>
+  3c:	00700513          	li	x10,7
+  40:	038000ef          	jal	78 <fib>
+  44:	00a42023          	sw	x10,0(x8)
 
-00000010 <hang>:
-  10:	0000006f          	j	10 <hang>
+00000048 <halt>:
+  48:	0000006f          	j	48 <halt>
 
-00000014 <multiply>:
-  14:	00050713          	mv	x14,x10
-  18:	00000513          	li	x10,0
-  1c:	02b05263          	blez	x11,40 <multiply+0x2c>
-  20:	0015f793          	andi	x15,x11,1
-  24:	40f007b3          	neg	x15,x15
-  28:	00e7f7b3          	and	x15,x15,x14
-  2c:	4015d593          	srai	x11,x11,0x1
-  30:	00f50533          	add	x10,x10,x15
-  34:	00171713          	slli	x14,x14,0x1
-  38:	fe0594e3          	bnez	x11,20 <multiply+0xc>
-  3c:	00008067          	ret
-  40:	00008067          	ret
+0000004c <send_word>:
+  4c:	00400f13          	li	x30,4
 
-00000044 <fib>:
-  44:	00050613          	mv	x12,x10
-  48:	02a05463          	blez	x10,70 <fib+0x2c>
-  4c:	00000713          	li	x14,0
-  50:	00100793          	li	x15,1
-  54:	00000693          	li	x13,0
-  58:	00078513          	mv	x10,x15
-  5c:	00170713          	addi	x14,x14,1
-  60:	00d787b3          	add	x15,x15,x13
-  64:	00050693          	mv	x13,x10
-  68:	fee618e3          	bne	x12,x14,58 <fib+0x14>
-  6c:	00008067          	ret
-  70:	00000513          	li	x10,0
+00000050 <send_byte_loop>:
+  50:	0ff97593          	zext.b	x11,x18
+  54:	02058063          	beqz	x11,74 <send_word_done>
+
+00000058 <wait_tx>:
+  58:	0004a303          	lw	x6,0(x9)
+  5c:	00137313          	andi	x6,x6,1
+  60:	fe031ce3          	bnez	x6,58 <wait_tx>
+  64:	00b4a023          	sw	x11,0(x9)
+  68:	00895913          	srli	x18,x18,0x8
+  6c:	ffff0f13          	addi	x30,x30,-1
+  70:	fe0f10e3          	bnez	x30,50 <send_byte_loop>
+
+00000074 <send_word_done>:
   74:	00008067          	ret
 
-00000078 <main>:
-  78:	08200513          	li	x10,130
-  7c:	00008067          	ret
+00000078 <fib>:
+  78:	00000393          	li	x7,0
+  7c:	00100e13          	li	x28,1
+
+00000080 <fib_loop>:
+  80:	00050c63          	beqz	x10,98 <fib_done>
+  84:	01c38eb3          	add	x29,x7,x28
+  88:	000e0393          	mv	x7,x28
+  8c:	000e8e13          	mv	x28,x29
+  90:	fff50513          	addi	x10,x10,-1
+  94:	fedff06f          	j	80 <fib_loop>
+
+00000098 <fib_done>:
+  98:	00038513          	mv	x10,x7
+  9c:	00008067          	ret

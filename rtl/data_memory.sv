@@ -5,7 +5,7 @@ module data_memory #(
     input logic [31:0] addr,        // full byte address
     input logic [31:0] wdata,       // write data (full word)
     input logic [3:0] be,           // byte enables: be[i] -> byte lane i
-    input logic we,                 // global write enable
+    input logic we,                 // from address_decoder
     output logic [31:0] rdata       // read data (full word)
 );
 

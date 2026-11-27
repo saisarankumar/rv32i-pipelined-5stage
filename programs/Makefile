@@ -10,9 +10,9 @@ TARGET = program
 
 all: $(TARGET).hex disasm
 
-$(TARGET).elf: crt0.s main.c linker.ld
-	$(CC) $(CFLAGS) $(LDFLAGS) crt0.s main.c -o $(TARGET).elf
-
+$(TARGET).elf: lab_demo.s linker.ld
+	$(CC) $(CFLAGS) $(LDFLAGS) lab_demo.s -o $(TARGET).elf
+	
 $(TARGET).bin: $(TARGET).elf
 	$(OBJCOPY) -O binary $(TARGET).elf $(TARGET).bin
 

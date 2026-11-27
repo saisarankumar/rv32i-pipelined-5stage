@@ -1,6 +1,11 @@
 module cpu_top (
-    input logic clk,
-    input logic reset
+    input  logic        clk,
+    input  logic        reset,
+
+    // External hardware board pins
+    output logic [15:0] led,
+    output logic [31:0] seg7_digits,
+    output logic uart_tx_pin
 );
 
     // ---------------- Instruction fetch ----------------
@@ -107,31 +112,86 @@ module cpu_top (
         .next_pc(next_pc)
     );
 
+    // ---------------- System Bus: Address and Write Data ----------------
+    logic [31:0] bus_addr;
+    logic [31:0] bus_wdata;
+    logic [3:0]  be;
+
+    assign bus_addr = alu_result;
+
     // ---------------- Store path: byte enables + data lane alignment ----------------
-    logic [3:0] be;
-    logic [31:0] mem_wdata;
     store_unit store_inst (
-        .rs2_data(read_data2), .alu_result(alu_result), .funct3(funct3),
-        .mem_wdata(mem_wdata), .be(be)
+        .rs2_data(read_data2), .addr(bus_addr), .funct3(funct3),
+        .bus_wdata(bus_wdata), .be(be)
     );
 
-    // ---------------- Data memory ----------------
-    logic [31:0] mem_rdata;
+    // ---------------- Address decoder & Interconnect ----------------
+    logic        ram_we;
+    logic        mmio_we;
+    logic [31:0] ram_rdata;
+    logic [31:0] mmio_rdata;
+    logic [31:0] bus_rdata;
+
+    address_decoder dec_inst (
+        .addr(bus_addr),
+        .mem_write(MemWrite),
+        .mem_read(MemRead),
+        .ram_rdata(ram_rdata),
+        .mmio_rdata(mmio_rdata),
+        .ram_we(ram_we),
+        .mmio_we(mmio_we),
+        .bus_rdata(bus_rdata)
+    );
+
+    // ---------------- Data memory (RAM) ----------------
     data_memory dmem_inst (
-        .clk(clk), .addr(alu_result), .wdata(mem_wdata),
-        .be(be), .we(MemWrite), .rdata(mem_rdata)
+        .clk(clk), .addr(bus_addr), .wdata(bus_wdata),
+        .be(be), .we(ram_we), .rdata(ram_rdata)
+    );
+
+    // ---------------- MMIO Controller (Peripherals) ----------------
+    // UART signals along with its module
+    logic       uart_tx_busy;
+    logic [7:0] uart_tx_data;
+    logic       uart_tx_start;
+
+    uart_tx #(
+        .CLK_FREQ(100_000_000),
+        .BAUD_RATE(115_200)
+    ) uart_inst (
+        .clk(clk),
+        .reset(reset),
+        .tx_busy(uart_tx_busy),
+        .tx_data(uart_tx_data),
+        .tx_start(uart_tx_start),
+        .tx_pin(uart_tx_pin)
+    );
+
+    mmio_controller mmio_inst (
+        .clk(clk),
+        .reset(reset),
+        .addr(bus_addr),
+        .wdata(bus_wdata),
+        .we(mmio_we),
+        .be(be),
+        .rdata(mmio_rdata),
+        .led(led),
+        .seg7_digits(seg7_digits),
+        .uart_tx_busy(uart_tx_busy),
+        .uart_tx_data(uart_tx_data),
+        .uart_tx_start(uart_tx_start)
     );
 
     // ---------------- Load path: size/sign handling ----------------
     logic [31:0] load_data;
     load_align_unit lalign_inst (
-        .raw_data(mem_rdata), .addr_lsb(alu_result[1:0]), .funct3(funct3),
+        .bus_rdata(bus_rdata), .addr_lsb(bus_addr[1:0]), .funct3(funct3),
         .load_data(load_data)
     );
 
     // ---------------- Writeback mux ----------------
     result_mux rmux_inst (
-        .alu_result(alu_result), .mem_data(load_data),
+        .alu_result(alu_result), .load_data(load_data),
         .imm(imm), .pc_plus_4(pc_plus4),
         .ResultSrc(ResultSrc), .write_data(write_data)
     );

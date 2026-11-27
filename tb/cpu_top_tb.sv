@@ -2,11 +2,17 @@
 
 module cpu_top_tb;
     logic clk, reset;
+    logic [15:0] led;
+    logic [31:0] seg7_digits;
+    logic        uart_tx_pin;
     string hex_file;
 
     cpu_top cpu_top_dut (
         .clk(clk),
-        .reset(reset)
+        .reset(reset),
+        .led(led),
+        .seg7_digits(seg7_digits),
+        .uart_tx_pin(uart_tx_pin)
     );
 
     always #5 clk = ~clk;
@@ -26,7 +32,7 @@ module cpu_top_tb;
 
         // 2. Reset sequence
         #12 reset = 0;   // release reset after a couple clock edges
-        #3000;           // let instructions execute
+        #1200000;        // let instructions and UART transmit execute (1.2 ms)
 
         // 3. Automated Register Dump: Displays all active registers!
         $display("\n================ Final Non-Zero Registers ================");
@@ -39,7 +45,9 @@ module cpu_top_tb;
                          cpu_top_dut.rf_inst.registers[i]);
             end
         end
-        $display("=========================================================\n");
+        $display("=========================================================");
+        $display("LED Outputs: 0x%04h (%016b)", led, led);
+        $display("7-Seg Data:  0x%08h\n", seg7_digits);
 
         $finish;
     end
