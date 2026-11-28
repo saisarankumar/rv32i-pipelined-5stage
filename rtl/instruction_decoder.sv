@@ -2,8 +2,8 @@ module instruction_decoder (
     input logic [6:0] opcode,
 
     output logic Regwrite,
-    output logic ALUSrc,
-    output logic ALUSrcA,      // NEW: 0 = rs1, 1 = PC  (for AUIPC)
+    output logic ALUSrcA,
+    output logic ALUSrcB,      // NEW: 0 = rs1, 1 = PC  (for AUIPC)
     output logic MemRead,
     output logic MemWrite,
     output logic [1:0] ResultSrc,  // CHANGED from MemToReg (1 bit) -> 2 bits
@@ -15,8 +15,8 @@ module instruction_decoder (
 
     always_comb begin
         Regwrite  = 1'b0;
-        ALUSrc    = 1'b0;
         ALUSrcA   = 1'b0;
+        ALUSrcB   = 1'b0;
         MemRead   = 1'b0;
         MemWrite  = 1'b0;
         ResultSrc = 2'b00;
@@ -27,27 +27,27 @@ module instruction_decoder (
         case (opcode)
             7'b0110011: begin // R-type
                 Regwrite  = 1'b1;
-                ALUSrc    = 1'b0;
+                ALUSrcB    = 1'b0;
                 ResultSrc = 2'b00;   // ALU result
             end
 
             7'b0010011: begin // I-type ALU
                 Regwrite  = 1'b1;
-                ALUSrc    = 1'b1;
+                ALUSrcB    = 1'b1;
                 ResultSrc = 2'b00;   // ALU result
                 ImmSel    = 3'b000;
             end
 
             7'b0000011: begin // Load
                 Regwrite  = 1'b1;
-                ALUSrc    = 1'b1;
+                ALUSrcB   = 1'b1;
                 MemRead   = 1'b1;
                 ResultSrc = 2'b01;   // Mem data
                 ImmSel    = 3'b000;
             end
 
             7'b0100011: begin // Store
-                ALUSrc    = 1'b1;
+                ALUSrcB   = 1'b1;
                 MemWrite  = 1'b1;
                 ImmSel    = 3'b001;
             end
@@ -66,7 +66,7 @@ module instruction_decoder (
 
             7'b1100111: begin // JALR
                 Regwrite  = 1'b1;
-                ALUSrc    = 1'b1;
+                ALUSrcB   = 1'b1;
                 Jump      = 1'b1;
                 ResultSrc = 2'b11;   // PC+4
                 ImmSel    = 3'b000;
@@ -80,8 +80,8 @@ module instruction_decoder (
 
             7'b0010111: begin // AUIPC
                 Regwrite  = 1'b1;
-                ALUSrc    = 1'b1;    // ADD THIS — select imm, not rs2
-                ALUSrcA   = 1'b1;    // PC instead of rs1
+                ALUSrcA   = 1'b1;    // ADD THIS — select imm, not rs2
+                ALUSrcB   = 1'b1;    // PC instead of rs1
                 ResultSrc = 2'b00;   // ALU result (PC+imm)
                 ImmSel    = 3'b011;
             end
