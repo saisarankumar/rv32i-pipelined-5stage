@@ -10,7 +10,8 @@ module instruction_decoder (
                                     // 00=ALU result, 01=Mem data, 10=imm, 11=PC+4
     output logic Branch,
     output logic Jump,
-    output logic [2:0] ImmSel
+    output logic [2:0] ImmSel,
+    output logic is_jalr
 );
 
     always_comb begin
@@ -23,6 +24,7 @@ module instruction_decoder (
         Branch    = 1'b0;
         Jump      = 1'b0;
         ImmSel    = 3'b000;
+        is_jalr   = 1'b0;
 
         case (opcode)
             7'b0110011: begin // R-type
@@ -70,6 +72,7 @@ module instruction_decoder (
                 Jump      = 1'b1;
                 ResultSrc = 2'b11;   // PC+4
                 ImmSel    = 3'b000;
+                is_jalr   = 1'b1;
             end
 
             7'b0110111: begin // LUI
