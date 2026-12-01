@@ -187,10 +187,42 @@ module cpu_top (
     // ===============================================================================
     // STAGE 3: EXECUTE (EX)
     // ===============================================================================
+    logic [1:0] forward_a, forward_b;
+    logic [31:0] forward_a_data, forward_b_data;
+
+    logic [31:0] alu_result_mem;
+    logic [4:0] rd_mem;
+    logic reg_write_mem;
+
+    forwarding_unit forwarding_unit_inst (
+        .rs1_ex(rs1_ex), 
+        .rs2_ex(rs2_ex),
+        .rd_mem(rd_mem), 
+        .reg_write_mem(reg_write_mem),
+        .rd_wb(rd_wb), 
+        .reg_write_wb(reg_write_wb),
+        .forward_a(forward_a), 
+        .forward_b(forward_b)
+    );
+
+    always_comb begin
+        case (forward_a) 
+            2'b01: forward_a_data = alu_result_mem;
+            2'b10: forward_a_data = write_data_wb;
+            default: forward_a_data = read_data1_ex;
+        endcase
+
+        case (forward_b) 
+            2'b01: forward_b_data = alu_result_mem;
+            2'b10: forward_b_data = write_data_wb;
+            default: forward_b_data = read_data2_ex;
+        endcase
+    end
+
     logic [31:0] alu_a_ex, alu_b_ex;
 
-    assign alu_a_ex = alu_src_a_ex ? pc_ex   : read_data1_ex;
-    assign alu_b_ex = alu_src_b_ex ? imm_ex  : read_data2_ex;
+    assign alu_a_ex = alu_src_a_ex ? pc_ex   : forward_a_data;
+    assign alu_b_ex = alu_src_b_ex ? imm_ex  : forward_b_data;
 
     logic [31:0] alu_result_ex;
     logic zero_ex;
@@ -232,11 +264,10 @@ module cpu_top (
     // ===============================================================================
     // PIPELINE REGISTER 3: EX -> MEM
     // ===============================================================================
-    logic [31:0] alu_result_mem, read_data2_mem, pc_plus4_mem;
-    logic [4:0] rd_mem;
+    logic [31:0] read_data2_mem, pc_plus4_mem;
     logic [2:0] funct3_mem;
     logic [1:0] result_src_mem;
-    logic mem_read_mem, mem_write_mem, reg_write_mem;
+    logic mem_read_mem, mem_write_mem;
 
     pipe_ex_mem ex_mem_reg (
         .clk(clk),
@@ -244,7 +275,7 @@ module cpu_top (
 
         // Data signals
         .alu_result_ex(alu_result_ex),
-        .read_data2_ex(read_data2_ex),
+        .read_data2_ex(forward_b_data),
         .rd_ex(rd_ex),
         .pc_plus4_ex(pc_plus4_ex),
         .funct3_ex(funct3_ex),
