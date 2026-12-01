@@ -10,6 +10,11 @@ module cpu_top (
     // ===============================================================================
     // STAGE 1: INSTRUCTION FETCH (IF)
     // ===============================================================================
+    logic stall_pc;
+    logic stall_if_id;
+    logic flush_if_id;
+    logic flush_id_ex;
+
     logic [31:0] instr_if, pc_if, pc_plus4_if, next_pc_if;
 
     assign pc_plus4_if = pc_if + 32'd4;
@@ -17,7 +22,7 @@ module cpu_top (
     pc pc_inst (
         .clk(clk),
         .reset(reset),
-        .stall(1'b0),                       // Will connect to Hazard Unit later
+        .stall(stall_pc),                       // Will connect to Hazard Unit later
         .next_pc(next_pc_if),
         .current_pc(pc_if)
     );
@@ -35,8 +40,8 @@ module cpu_top (
     pipe_if_id if_id_reg (
         .clk(clk),
         .reset(reset),
-        .flush(1'b0),                       // Will connect to Branch Unit later
-        .stall(1'b0),                       // Will connect to Hazard Unit later
+        .flush(flush_if_id),                       // Will connect to Branch Unit later
+        .stall(stall_if_id),                       // Will connect to Hazard Unit later
         .instr_if(instr_if),
         .pc_if(pc_if),
         .pc_plus4_if(pc_plus4_if),
@@ -132,7 +137,7 @@ module cpu_top (
     pipe_id_ex id_ex_reg (
         .clk(clk),
         .reset(reset),
-        .flush(1'b0),                       // Will connect to Branch Unit later
+        .flush(flush_id_ex),                       // Will connect to Branch Unit later
 
         // Data signals
         .pc_id(pc_id),
@@ -250,6 +255,8 @@ module cpu_top (
     logic [31:0] jalr_target_ex;
     assign jalr_target_ex = {alu_result_ex[31:1], 1'b0};
 
+    logic pc_src_ex;
+
     pc_mux pc_mux_inst (
         .pc_plus4(pc_plus4_if),             // *** The CPU should fetch the next instruction in sequence ***
         .pc_imm_sum(pc_imm_sum_ex),
@@ -258,9 +265,33 @@ module cpu_top (
         .Jump(jump_ex),
         .is_jalr(is_jalr_ex),
         .branch_taken(branch_taken_ex),
-        .next_pc(next_pc_if)
+        .next_pc(next_pc_if),
+        .pc_src(pc_src_ex)
     );
 
+    hazard_unit hazard_unit_inst (
+        .rs1_id(rs1_id),
+        .rs2_id(rs2_id),
+        .rd_ex(rd_ex),
+        .mem_read_ex(mem_read_ex),
+        .pc_src_ex(pc_src_ex),
+
+        .stall_pc(stall_pc),
+        .stall_if_id(stall_if_id),
+        .flush_if_id(flush_if_id),
+        .flush_id_ex(flush_id_ex)
+    );
+
+    logic [31:0] ex_result;
+
+    always_comb begin 
+        case (result_src_ex) 
+            2'b10: ex_result = imm_ex;
+            2'b11: ex_result = pc_plus4_ex;
+            default: ex_result = alu_result_ex;
+        endcase
+    end
+    
     // ===============================================================================
     // PIPELINE REGISTER 3: EX -> MEM
     // ===============================================================================
@@ -274,7 +305,7 @@ module cpu_top (
         .reset(reset),
 
         // Data signals
-        .alu_result_ex(alu_result_ex),
+        .alu_result_ex(ex_result),
         .read_data2_ex(forward_b_data),
         .rd_ex(rd_ex),
         .pc_plus4_ex(pc_plus4_ex),

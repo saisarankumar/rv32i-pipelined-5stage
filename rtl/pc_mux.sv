@@ -6,9 +6,9 @@ module pc_mux (
     input  logic        Jump,         // from instruction_decoder
     input  logic        is_jalr,      // opcode == 7'b1100111
     input  logic        branch_taken, // from branch_cond
-    output logic [31:0] next_pc
+    output logic [31:0] next_pc,
+    output logic pc_src
 );
-    logic pc_src;
     assign pc_src = (Branch & branch_taken) | Jump;
 
     always_comb begin

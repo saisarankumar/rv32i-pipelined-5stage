@@ -14,8 +14,8 @@ module register_file (
 
     logic [31:0] registers [0:31];
 
-    assign read_data1 = (rs1 == 0) ? 32'b0 : registers[rs1];
-    assign read_data2 = (rs2 == 0) ? 32'b0 : registers[rs2];
+    assign read_data1 = (rs1 == 0) ? 32'b0 : ((reg_write & (rd == rs1)) ? write_data : registers[rs1]);
+    assign read_data2 = (rs2 == 0) ? 32'b0 : ((reg_write & (rd == rs2)) ? write_data : registers[rs2]);
 
     always_ff @(posedge clk) begin
         if (reg_write && (rd != 0))
