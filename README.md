@@ -2,6 +2,8 @@
 
 An independent hardware design and verification of a 32-bit RISC-V (**RV32I Base Integer ISA**) **5-stage pipelined processor** with full hazard resolution, Memory-Mapped I/O (MMIO), and UART serial output, implemented in synthesizable **SystemVerilog (IEEE 1800-2012)**.
 
+![RV32I 5-Stage Pipelined Processor Architecture](docs/pipelined_datapath.svg)
+
 ---
 
 ## Architecture Overview
