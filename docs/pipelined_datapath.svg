@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1520" viewBox="0 0 1800 1520">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#79c0ff"/>
+  </marker>
+  <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff7b72"/>
+  </marker>
+  <marker id="arr-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f778ba"/>
+  </marker>
+  <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d29922"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1800" height="1520" rx="0" fill="#0d1117" stroke="none" stroke-width="1.5"/>
+<text x="30" y="44" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="bold" fill="#e6edf3" text-anchor="start">RV32I 5-STAGE PIPELINED PROCESSOR</text>
+<text x="30" y="68" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="13" font-weight="normal" fill="#8b949e" text-anchor="start">complete datapath, 4 pipeline registers, forwarding, hazard detection, MMIO &amp; UART — transcribed from rtl/*.sv (23 modules)</text>
+<rect x="1360" y="20" width="410" height="48" rx="6" fill="#221b0c" stroke="#d29922" stroke-width="1.5"/>
+<text x="1375" y="41" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#d29922" text-anchor="start">4 SYNCHRONOUS PIPELINE REGISTERS</text>
+<text x="1375" y="58" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">IF/ID • ID/EX • EX/MEM • MEM/WB  |  posedge clk</text>
+<rect x="25" y="88" width="1750" height="825" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="42" y="114" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="bold" fill="#e6edf3" text-anchor="start">① → ⑤  THE 5-STAGE PIPELINED DATAPATH</text>
+<text x="42" y="133" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="normal" fill="#8b949e" text-anchor="start">stages 1–5 execute 5 instructions concurrently; pipeline registers isolate critical paths to 1 stage per clock cycle</text>
+<rect x="42" y="152" width="245" height="680" rx="8" fill="#0e1624" stroke="#58a6ff" stroke-width="1.4" stroke-dasharray="5,4"/>
+<text x="54" y="174" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#58a6ff" text-anchor="start">STAGE 1: IF (Fetch)</text>
+<rect x="305" y="195" width="36" height="560" rx="5" fill="#221b0c" stroke="#d29922" stroke-width="2.2"/>
+<text x="323" y="475.0" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#d29922" text-anchor="middle" transform="rotate(-90 323 475.0)">PIPE REG 1: pipe_if_id</text>
+<text x="323" y="187" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="bold" fill="#d29922" text-anchor="middle">IF / ID</text>
+<text x="323" y="769" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="normal" fill="#8b949e" text-anchor="middle">stall_if_id | flush_if_id-&gt;NOP</text>
+<rect x="358" y="152" width="300" height="680" rx="8" fill="#161124" stroke="#a371f7" stroke-width="1.4" stroke-dasharray="5,4"/>
+<text x="370" y="174" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#a371f7" text-anchor="start">STAGE 2: ID (Decode + RegRead)</text>
+<rect x="676" y="195" width="36" height="560" rx="5" fill="#221b0c" stroke="#d29922" stroke-width="2.2"/>
+<text x="694" y="475.0" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#d29922" text-anchor="middle" transform="rotate(-90 694 475.0)">PIPE REG 2: pipe_id_ex</text>
+<text x="694" y="187" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="bold" fill="#d29922" text-anchor="middle">ID / EX</text>
+<text x="694" y="769" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="normal" fill="#8b949e" text-anchor="middle">flush_id_ex-&gt;bubble</text>
+<rect x="730" y="152" width="395" height="680" rx="8" fill="#21160e" stroke="#f0883e" stroke-width="1.4" stroke-dasharray="5,4"/>
+<text x="742" y="174" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f0883e" text-anchor="start">STAGE 3: EX (Execute + Hazards)</text>
+<rect x="1142" y="195" width="36" height="560" rx="5" fill="#221b0c" stroke="#d29922" stroke-width="2.2"/>
+<text x="1160" y="475.0" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#d29922" text-anchor="middle" transform="rotate(-90 1160 475.0)">PIPE REG 3: pipe_ex_mem</text>
+<text x="1160" y="187" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="bold" fill="#d29922" text-anchor="middle">EX / MEM</text>
+<text x="1160" y="769" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="normal" fill="#8b949e" text-anchor="middle">sync reset</text>
+<rect x="1196" y="152" width="310" height="680" rx="8" fill="#0e1e15" stroke="#3fb950" stroke-width="1.4" stroke-dasharray="5,4"/>
+<text x="1208" y="174" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#3fb950" text-anchor="start">STAGE 4: MEM (RAM + MMIO)</text>
+<rect x="1524" y="195" width="36" height="560" rx="5" fill="#221b0c" stroke="#d29922" stroke-width="2.2"/>
+<text x="1542" y="475.0" font-family="Consolas, monospace" font-size="11.5" font-weight="bold" fill="#d29922" text-anchor="middle" transform="rotate(-90 1542 475.0)">PIPE REG 4: pipe_mem_wb</text>
+<text x="1542" y="187" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="bold" fill="#d29922" text-anchor="middle">MEM / WB</text>
+<text x="1542" y="769" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="9.5" font-weight="normal" fill="#8b949e" text-anchor="middle">sync reset</text>
+<rect x="1578" y="152" width="180" height="680" rx="8" fill="#23111c" stroke="#f778ba" stroke-width="1.4" stroke-dasharray="5,4"/>
+<text x="1590" y="174" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f778ba" text-anchor="start">STAGE 5: WB</text>
+<rect x="58" y="220" width="212" height="95" rx="6" fill="#121821" stroke="#58a6ff" stroke-width="1.8"/>
+<rect x="58" y="220" width="212" height="24" rx="6" fill="#58a6ff" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="68" y="236" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#58a6ff" text-anchor="start">pc (pc.sv)</text>
+<text x="68" y="258" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">always_ff @(posedge clk)</text>
+<text x="68" y="273" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">if (reset) pc &lt;= 0</text>
+<text x="68" y="288" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">else if (stall_pc) hold</text>
+<text x="68" y="303" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">else pc &lt;= next_pc_if</text>
+<rect x="58" y="350" width="212" height="75" rx="6" fill="#121821" stroke="#58a6ff" stroke-width="1.8"/>
+<rect x="58" y="350" width="212" height="24" rx="6" fill="#58a6ff" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="68" y="366" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#58a6ff" text-anchor="start">pc_plus4 (+4)</text>
+<text x="68" y="388" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">pc_plus4_if = pc_if + 4</text>
+<text x="68" y="403" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">feeds pipe_if_id &amp; pc_mux</text>
+<rect x="58" y="460" width="212" height="100" rx="6" fill="#121821" stroke="#58a6ff" stroke-width="1.8"/>
+<rect x="58" y="460" width="212" height="24" rx="6" fill="#58a6ff" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="68" y="476" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#58a6ff" text-anchor="start">instruction_memory</text>
+<text x="68" y="498" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">4096 x 32-bit ROM/BRAM</text>
+<text x="68" y="513" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">mem[pc_if[13:2]]</text>
+<text x="68" y="528" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">$readmemh(&quot;program.hex&quot;)</text>
+<text x="68" y="543" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: instr_if[31:0]</text>
+<line x1="164" y1="315" x2="164" y2="350" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="270" y1="265" x2="305" y2="265" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="270" y1="388" x2="305" y2="388" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="270" y1="510" x2="305" y2="510" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="374" y="195" width="268" height="90" rx="6" fill="#121821" stroke="#a371f7" stroke-width="1.8"/>
+<rect x="374" y="195" width="268" height="24" rx="6" fill="#a371f7" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="384" y="211" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#a371f7" text-anchor="start">field_split (instr_id)</text>
+<text x="384" y="233" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">opcode[6:0]  rd[11:7]</text>
+<text x="384" y="248" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">funct3[14:12] rs1[19:15]</text>
+<text x="384" y="263" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">rs2[24:20]   funct7[31:25]</text>
+<rect x="374" y="302" width="268" height="115" rx="6" fill="#121821" stroke="#a371f7" stroke-width="1.8"/>
+<rect x="374" y="302" width="268" height="24" rx="6" fill="#a371f7" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="384" y="318" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#a371f7" text-anchor="start">instruction_decoder</text>
+<text x="384" y="340" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">in: opcode_id</text>
+<text x="384" y="355" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: Regwrite, ALUSrcA/B,</text>
+<text x="384" y="370" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">MemRead/Write, ResultSrc,</text>
+<text x="384" y="385" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">Branch, Jump, ImmSel,</text>
+<text x="384" y="400" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">is_jalr (7&#x27;b1100111)</text>
+<rect x="374" y="434" width="268" height="80" rx="6" fill="#121821" stroke="#a371f7" stroke-width="1.8"/>
+<rect x="374" y="434" width="268" height="24" rx="6" fill="#a371f7" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="384" y="450" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#a371f7" text-anchor="start">alu_decoder (in ID!)</text>
+<text x="384" y="472" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">in: opcode, funct3, funct7</text>
+<text x="384" y="487" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: alu_ctrl_id[3:0]</text>
+<text x="384" y="502" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">(funct7 retires here!)</text>
+<rect x="374" y="530" width="268" height="80" rx="6" fill="#121821" stroke="#a371f7" stroke-width="1.8"/>
+<rect x="374" y="530" width="268" height="24" rx="6" fill="#a371f7" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="384" y="546" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#a371f7" text-anchor="start">imm_gen</text>
+<text x="384" y="568" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">in: instr_id, ImmSel_id</text>
+<text x="384" y="583" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">I / S / B / U / J sign-ext</text>
+<text x="384" y="598" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: imm_id[31:0]</text>
+<rect x="374" y="628" width="268" height="130" rx="6" fill="#121821" stroke="#a371f7" stroke-width="1.8"/>
+<rect x="374" y="628" width="268" height="24" rx="6" fill="#a371f7" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="384" y="644" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#a371f7" text-anchor="start">register_file</text>
+<text x="384" y="666" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">32 x 32-bit (x0 hardwired 0)</text>
+<text x="384" y="681" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">ID read: rs1_id, rs2_id</text>
+<text x="384" y="696" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">WB write: rd_wb, write_data_wb</text>
+<text x="384" y="711" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">INTERNAL WB-&gt;ID BYPASS:</text>
+<text x="384" y="726" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">if (reg_write_wb &amp;&amp; rd==rs)</text>
+<text x="384" y="741" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  read_data = write_data_wb</text>
+<line x1="341" y1="240" x2="374" y2="240" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="341" y1="565" x2="374" y2="565" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="642" y1="355" x2="676" y2="355" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="642" y1="474" x2="676" y2="474" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="642" y1="570" x2="676" y2="570" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="642" y1="685" x2="676" y2="685" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="748" y="195" width="175" height="115" rx="6" fill="#121821" stroke="#f0883e" stroke-width="1.8"/>
+<rect x="748" y="195" width="175" height="24" rx="6" fill="#f0883e" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="758" y="211" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f0883e" text-anchor="start">3:1 Fwd Muxes A &amp; B</text>
+<text x="758" y="233" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">00: read_data1/2_ex</text>
+<text x="758" y="248" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">01: alu_result_mem</text>
+<text x="758" y="263" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">10: write_data_wb</text>
+<text x="758" y="278" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: forward_a/b_data</text>
+<text x="758" y="293" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">sw uses forward_b_data</text>
+<rect x="938" y="195" width="172" height="115" rx="6" fill="#121821" stroke="#f0883e" stroke-width="1.8"/>
+<rect x="938" y="195" width="172" height="24" rx="6" fill="#f0883e" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="948" y="211" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f0883e" text-anchor="start">ALU Operand Muxes</text>
+<text x="948" y="233" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">alu_a_ex = ALUSrcA ?</text>
+<text x="948" y="248" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  pc_ex : fwd_a_data</text>
+<text x="948" y="263" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">alu_b_ex = ALUSrcB ?</text>
+<text x="948" y="278" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  imm_ex : fwd_b_data</text>
+<rect x="748" y="326" width="175" height="110" rx="6" fill="#121821" stroke="#f0883e" stroke-width="1.8"/>
+<rect x="748" y="326" width="175" height="24" rx="6" fill="#f0883e" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="758" y="342" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f0883e" text-anchor="start">alu (alu.sv)</text>
+<text x="758" y="364" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">ADD SUB AND OR XOR</text>
+<text x="758" y="379" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">SLL SRL SRA SLT SLTU</text>
+<text x="758" y="394" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: alu_result_ex</text>
+<text x="758" y="409" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">     zero_ex</text>
+<rect x="938" y="326" width="172" height="110" rx="6" fill="#121821" stroke="#f0883e" stroke-width="1.8"/>
+<rect x="938" y="326" width="172" height="24" rx="6" fill="#f0883e" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="948" y="342" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f0883e" text-anchor="start">branch_cond &amp; targets</text>
+<text x="948" y="364" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">branch_cond -&gt; branch_taken</text>
+<text x="948" y="379" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">pc_imm_sum = pc_ex + imm_ex</text>
+<text x="948" y="394" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">jalr_tgt = {alu[31:1], 0}</text>
+<text x="948" y="409" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">ex_result: 2&#x27;b10?imm:alu</text>
+<rect x="748" y="452" width="362" height="92" rx="6" fill="#121821" stroke="#f0883e" stroke-width="1.8"/>
+<rect x="748" y="452" width="362" height="24" rx="6" fill="#f0883e" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="758" y="468" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f0883e" text-anchor="start">pc_mux (pc_mux.sv)</text>
+<text x="758" y="490" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">unique case (1&#x27;b1): JALR -&gt; jalr_tgt | Branch/JAL -&gt; pc_imm_sum | default -&gt; pc_plus4_if</text>
+<text x="758" y="505" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: next_pc_if (to Stage 1 PC)   &amp;   pc_src_ex = (Branch &amp; taken) | Jump</text>
+<rect x="748" y="562" width="362" height="105" rx="6" fill="#121821" stroke="#f85149" stroke-width="1.8"/>
+<rect x="748" y="562" width="362" height="24" rx="6" fill="#f85149" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="758" y="578" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f85149" text-anchor="start">forwarding_unit (forwarding_unit.sv)</text>
+<text x="758" y="600" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">in: rs1_ex, rs2_ex, rd_mem, reg_write_mem, rd_wb, reg_write_wb</text>
+<text x="758" y="615" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">MEM &gt; WB priority  |  rd != 5&#x27;d0 guard  |  independent A &amp; B</text>
+<text x="758" y="630" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: forward_a[1:0], forward_b[1:0]</text>
+<rect x="748" y="682" width="362" height="110" rx="6" fill="#121821" stroke="#f85149" stroke-width="1.8"/>
+<rect x="748" y="682" width="362" height="24" rx="6" fill="#f85149" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="758" y="698" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f85149" text-anchor="start">hazard_unit (hazard_unit.sv)</text>
+<text x="758" y="720" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">lw_stall = mem_read_ex &amp;&amp; (rd_ex!=0) &amp;&amp; (rd_ex==rs1_id || rd_ex==rs2_id)</text>
+<text x="758" y="735" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">stall_pc = lw_stall  |  stall_if_id = lw_stall</text>
+<text x="758" y="750" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">flush_if_id = pc_src_ex  |  flush_id_ex = pc_src_ex | lw_stall</text>
+<line x1="712" y1="250" x2="748" y2="250" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="923" y1="250" x2="938" y2="250" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1024" y1="310" x2="1024" y2="326" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="923" y1="380" x2="938" y2="380" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1110" y1="395" x2="1142" y2="395" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1110" y1="275" x2="1142" y2="275" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="1212" y="195" width="278" height="92" rx="6" fill="#121821" stroke="#3fb950" stroke-width="1.8"/>
+<rect x="1212" y="195" width="278" height="24" rx="6" fill="#3fb950" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="1222" y="211" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#3fb950" text-anchor="start">store_unit</text>
+<text x="1222" y="233" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">rs2_data = read_data2_mem</text>
+<text x="1222" y="248" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">be[3:0]: byte/half/word mask</text>
+<text x="1222" y="263" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">bus_wdata = rs2 &lt;&lt; (addr[1:0]*8)</text>
+<rect x="1212" y="304" width="278" height="92" rx="6" fill="#121821" stroke="#3fb950" stroke-width="1.8"/>
+<rect x="1212" y="304" width="278" height="24" rx="6" fill="#3fb950" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="1222" y="320" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#3fb950" text-anchor="start">address_decoder</text>
+<text x="1222" y="342" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0x0000_0000..3FFF -&gt; ram_we</text>
+<text x="1222" y="357" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0x8000_xxxx -&gt; mmio_we</text>
+<text x="1222" y="372" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">muxes ram_rdata / mmio_rdata</text>
+<rect x="1212" y="412" width="278" height="105" rx="6" fill="#121821" stroke="#3fb950" stroke-width="1.8"/>
+<rect x="1212" y="412" width="278" height="24" rx="6" fill="#3fb950" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="1222" y="428" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#3fb950" text-anchor="start">data_memory (16 KB)</text>
+<text x="1222" y="450" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">4 x 8-bit banks (DEPTH=4096)</text>
+<text x="1222" y="465" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">sync write on clk if ram_we</text>
+<text x="1222" y="480" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">independent bank write via be[3:0]</text>
+<text x="1222" y="495" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">continuous read: rdata[31:0]</text>
+<rect x="1212" y="532" width="278" height="115" rx="6" fill="#121821" stroke="#3fb950" stroke-width="1.8"/>
+<rect x="1212" y="532" width="278" height="24" rx="6" fill="#3fb950" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="1222" y="548" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#3fb950" text-anchor="start">mmio_controller + uart_tx</text>
+<text x="1222" y="570" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0x8000_0000 -&gt; led[15:0]</text>
+<text x="1222" y="585" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0x8000_0010 -&gt; seg7_digits[31:0]</text>
+<text x="1222" y="600" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0x8000_0020 -&gt; UART TX / busy</text>
+<text x="1222" y="615" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">uart_tx: 115,200 baud @ 100 MHz</text>
+<rect x="1212" y="664" width="278" height="95" rx="6" fill="#121821" stroke="#3fb950" stroke-width="1.8"/>
+<rect x="1212" y="664" width="278" height="24" rx="6" fill="#3fb950" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="1222" y="680" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#3fb950" text-anchor="start">load_align_unit</text>
+<text x="1222" y="702" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">extracts byte / halfword via addr[1:0]</text>
+<text x="1222" y="717" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">lb/lh sign-ext; lbu/lhu zero-ext</text>
+<text x="1222" y="732" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: load_data_mem[31:0]</text>
+<line x1="1178" y1="240" x2="1212" y2="240" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1178" y1="350" x2="1212" y2="350" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1490" y1="710" x2="1524" y2="710" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<line x1="1490" y1="340" x2="1524" y2="340" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="1592" y="290" width="152" height="165" rx="6" fill="#121821" stroke="#f778ba" stroke-width="1.8"/>
+<rect x="1592" y="290" width="152" height="24" rx="6" fill="#f778ba" fill-opacity="0.18" stroke="none" stroke-width="1.5"/>
+<text x="1602" y="306" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="12" font-weight="bold" fill="#f778ba" text-anchor="start">Write-Back Mux</text>
+<text x="1602" y="328" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">result_src_wb:</text>
+<text x="1602" y="343" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">2&#x27;b00: alu_result_wb</text>
+<text x="1602" y="358" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">2&#x27;b01: load_data_wb</text>
+<text x="1602" y="373" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">2&#x27;b10: alu_result_wb</text>
+<text x="1602" y="388" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">       (LUI via ex_res)</text>
+<text x="1602" y="403" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">2&#x27;b11: pc_plus4_wb</text>
+<text x="1602" y="418" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">out: write_data_wb</text>
+<line x1="1560" y1="370" x2="1592" y2="370" stroke="#79c0ff" stroke-width="1.8" marker-end="url(#arr)"/>
+<path d="M 748 498 L 718 498 L 718 855 L 48 855 L 48 265 L 58 265" fill="none" stroke="#ff7b72" stroke-width="2.2" marker-end="url(#arr-red)"/>
+<text x="370" y="847" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="bold" fill="#ff7b72" text-anchor="start">next_pc_if  (Branch / JAL / JALR Redirection from EX -&gt; IF)</text>
+<path d="M 748 745 L 700 745 L 700 882 L 323 882 L 323 755" fill="none" stroke="#ff7b72" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+<path d="M 323 882 L 164 882 L 164 835 L 164 315" fill="none" stroke="#ff7b72" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+<path d="M 700 745 L 694 745 L 694 755" fill="none" stroke="#ff7b72" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+<text x="370" y="875" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="bold" fill="#ff7b72" text-anchor="start">stall_pc, stall_if_id, flush_if_id, flush_id_ex  (Hazard Control)</text>
+<path d="M 1668 455 L 1668 902 L 508 902 L 508 758" fill="none" stroke="#f778ba" stroke-width="2.2" marker-end="url(#arr-pink)"/>
+<path d="M 835 902 L 835 310" fill="none" stroke="#f778ba" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-pink)"/>
+<text x="1050" y="895" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="bold" fill="#f778ba" text-anchor="start">write_data_wb, rd_wb, reg_write_wb  (WB -&gt; Register File &amp; Forwarding)</text>
+<path d="M 1178 215 L 1160 215 L 1160 165 L 810 165 L 810 195" fill="none" stroke="#d29922" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-gold)"/>
+<text x="885" y="160" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10" font-weight="bold" fill="#d29922" text-anchor="start">alu_result_mem (MEM -&gt; EX Forwarding)</text>
+<rect x="25" y="932" width="570" height="270" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="42" y="958" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="bold" fill="#f85149" text-anchor="start">② FORWARDING UNIT • forwarding_unit.sv</text>
+<text x="42" y="976" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="normal" fill="#8b949e" text-anchor="start">resolves RAW hazards with 0 stall cycles (MEM &gt; WB priority, x0 protected)</text>
+<text x="42" y="1002" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">Operand A (rs1_ex):</text>
+<text x="42" y="1019" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#d29922" text-anchor="start">  2&#x27;b01 (MEM-&gt;EX): reg_write_mem &amp;&amp; (rd_mem!=0) &amp;&amp; (rd_mem==rs1_ex)</text>
+<text x="42" y="1036" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f778ba" text-anchor="start">  2&#x27;b10 (WB -&gt;EX): else if reg_write_wb &amp;&amp; (rd_wb!=0) &amp;&amp; (rd_wb==rs1_ex)</text>
+<text x="42" y="1053" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">  2&#x27;b00 (RegFile): default -&gt; read_data1_ex</text>
+<text x="42" y="1070" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">Operand B (rs2_ex):</text>
+<text x="42" y="1087" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f0883e" text-anchor="start">  2&#x27;b01 / 2&#x27;b10 / 2&#x27;b00: independent ladder evaluating rs2_ex</text>
+<text x="42" y="1104" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#a371f7" text-anchor="start">3-Cycle WB-&gt;ID Bypass (register_file.sv):</text>
+<text x="42" y="1121" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  read_data = (rs==0) ? 0 : (reg_write_wb &amp;&amp; rd_wb==rs) ? write_data_wb : regs[rs]</text>
+<text x="42" y="1138" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">LUI &amp; Store Note:</text>
+<text x="42" y="1155" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">  ex_result merges imm_ex when result_src_ex==2&#x27;b10 so LUI forwards from MEM;</text>
+<text x="42" y="1172" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">  sw forwards rs2 via forward_b_data into pipe_ex_mem.read_data2_ex.</text>
+<rect x="615" y="932" width="570" height="270" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="632" y="958" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="bold" fill="#f85149" text-anchor="start">③ HAZARD DETECTION • hazard_unit.sv</text>
+<text x="632" y="976" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="normal" fill="#8b949e" text-anchor="start">handles Load-Use data dependencies (1-cycle stall) &amp; Control flushes (2 cycles)</text>
+<text x="632" y="1002" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">Load-Use Stall (lw followed immediately by consumer):</text>
+<text x="632" y="1019" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f85149" text-anchor="start">  lw_stall = mem_read_ex &amp;&amp; (rd_ex != 5&#x27;d0) &amp;&amp;</text>
+<text x="632" y="1036" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f85149" text-anchor="start">             ((rd_ex == rs1_id) || (rd_ex == rs2_id))</text>
+<text x="632" y="1053" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  -&gt; stall_pc = 1       (freezes PC at next instruction)</text>
+<text x="632" y="1070" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  -&gt; stall_if_id = 1    (holds consumer instruction in ID)</text>
+<text x="632" y="1087" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  -&gt; flush_id_ex = 1    (injects 1-cycle NOP bubble into EX)</text>
+<text x="632" y="1104" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">Control Hazard Flush (Taken Branch / JAL / JALR in EX):</text>
+<text x="632" y="1121" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f0883e" text-anchor="start">  pc_src_ex = (Branch &amp; branch_taken) | Jump</text>
+<text x="632" y="1138" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  -&gt; flush_if_id = 1    (replaces fetched wrong instr with 0x00000013)</text>
+<text x="632" y="1155" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  -&gt; flush_id_ex = 1    (clears decoded wrong instr control lines)</text>
+<text x="632" y="1172" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">Why Load-Use stalls: RAM data is not ready until END of Cycle 4 (STA rule).</text>
+<rect x="1205" y="932" width="570" height="270" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="1222" y="958" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="bold" fill="#d29922" text-anchor="start">④ SIGNAL RETIREMENT &amp; PIPELINE BOUNDARIES</text>
+<text x="1222" y="976" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="normal" fill="#8b949e" text-anchor="start">signals travel only as far downstream as needed, minimizing FDRE flip-flops</text>
+<text x="1222" y="1002" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#a371f7" text-anchor="start">Retired in ID (never enter ID/EX):</text>
+<text x="1222" y="1019" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  opcode[6:0], funct7[6:0], ImmSel[2:0] -&gt; consumed by decoders &amp; imm_gen</text>
+<text x="1222" y="1036" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f0883e" text-anchor="start">Retired in EX (never enter EX/MEM):</text>
+<text x="1222" y="1053" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  alu_ctrl, ALUSrcA/B, Branch, Jump, is_jalr, imm_ex, rs1_ex, rs2_ex, pc_ex</text>
+<text x="1222" y="1070" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#3fb950" text-anchor="start">Retired in MEM (never enter MEM/WB):</text>
+<text x="1222" y="1087" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  mem_read_mem, mem_write_mem, read_data2_mem, funct3_mem (align/store)</text>
+<text x="1222" y="1104" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f778ba" text-anchor="start">Carried All the Way to WB:</text>
+<text x="1222" y="1121" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  rd_wb[4:0], reg_write_wb, result_src_wb[1:0], alu_result_wb, load_data_wb, pc+4</text>
+<text x="1222" y="1138" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#d29922" text-anchor="start">FPGA Reset Strategy (Xilinx 7-Series FDRE):</text>
+<text x="1222" y="1155" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">  Synchronous active-high reset on all pipeline regs prevents recovery/removal</text>
+<text x="1222" y="1172" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">  violations; debouncer synchronizes external pushbutton reset (AASD).</text>
+<rect x="25" y="1220" width="570" height="275" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="42" y="1246" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="bold" fill="#a371f7" text-anchor="start">⑤ DECODERS &amp; ALU • instruction_decoder + alu_decoder</text>
+<text x="42" y="1264" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="normal" fill="#8b949e" text-anchor="start">all opcode/funct decoding completes in Stage 2 (ID); default 0 prevents latches</text>
+<text x="42" y="1290" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#a371f7" text-anchor="start">Opcode      Instr     RegWr SrcA SrcB MemRd MemWr ResSrc Br Jmp JALR Imm</text>
+<text x="42" y="1307" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0110011     R-type      1    0    0     0     0     00    0  0   0   ---</text>
+<text x="42" y="1324" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0010011     I-ALU       1    0    1     0     0     00    0  0   0   000</text>
+<text x="42" y="1341" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0000011     Load        1    0    1     1     0     01    0  0   0   000</text>
+<text x="42" y="1358" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0100011     Store       0    0    1     0     1     --    0  0   0   001</text>
+<text x="42" y="1375" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">1100011     Branch      0    0    0     0     0     --    1  0   0   010</text>
+<text x="42" y="1392" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">1101111     JAL         1    0    0     0     0     11    0  1   0   100</text>
+<text x="42" y="1409" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">1100111     JALR        1    0    1     0     0     11    0  1   1   000</text>
+<text x="42" y="1426" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0110111     LUI         1    0    0     0     0     10    0  0   0   011</text>
+<text x="42" y="1443" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">0010111     AUIPC       1    1    1     0     0     00    0  0   0   011</text>
+<text x="42" y="1460" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f0883e" text-anchor="start">ALU Ops (alu_ctrl): ADD SUB AND OR XOR SLL SRL SRA SLT SLTU (10 ops)</text>
+<rect x="615" y="1220" width="570" height="275" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="632" y="1246" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="bold" fill="#3fb950" text-anchor="start">⑥ MEMORY, MMIO &amp; UART • Stage 4 System Bus</text>
+<text x="632" y="1264" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="normal" fill="#8b949e" text-anchor="start">byte-granular 4-bank RAM + memory-mapped FPGA peripherals</text>
+<text x="632" y="1290" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#3fb950" text-anchor="start">Data RAM (0x0000_0000 .. 0x0000_3FFF):</text>
+<text x="632" y="1307" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  4 x 8-bit banks (4096 words = 16 KB) | word_index = bus_addr_mem[13:2]</text>
+<text x="632" y="1324" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  store_unit: be[3:0] = (byte: 0001, half: 0011, word: 1111) &lt;&lt; addr[1:0]</text>
+<text x="632" y="1341" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  load_align: slices byte/halfword and sign-extends (lb/lh) or zero-ext</text>
+<text x="632" y="1358" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#3fb950" text-anchor="start">MMIO Peripherals (0x8000_xxxx):</text>
+<text x="632" y="1375" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  0x8000_0000 : led[15:0] (16 board LEDs)</text>
+<text x="632" y="1392" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  0x8000_0010 : seg7_digits[31:0] (7-segment display internal bus)</text>
+<text x="632" y="1409" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  0x8000_0020 : UART TX (write byte -&gt; tx_start; read bit[0] -&gt; tx_busy)</text>
+<text x="632" y="1426" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#f0883e" text-anchor="start">UART Transmitter (uart_tx.sv):</text>
+<text x="632" y="1443" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  4-state Moore FSM (IDLE-&gt;START-&gt;DATA-&gt;STOP), 115,200 baud @ 100 MHz</text>
+<text x="632" y="1460" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">FPGA Target: Xilinx Artix-7 (xc7a35tftg256-1) via fpga_top.sv + board.xdc</text>
+<rect x="1205" y="1220" width="570" height="275" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+<text x="1222" y="1246" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="14" font-weight="bold" fill="#58a6ff" text-anchor="start">⑦ CLOCKED STATE &amp; PHASE 2 VERIFICATION</text>
+<text x="1222" y="1264" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="11" font-weight="normal" fill="#8b949e" text-anchor="start">all state updates synchronously on posedge clk; verified via Icarus Verilog</text>
+<text x="1222" y="1290" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#58a6ff" text-anchor="start">Synchronous State Elements:</text>
+<text x="1222" y="1307" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  pc.current_pc, pipe_if_id, pipe_id_ex, pipe_ex_mem, pipe_mem_wb,</text>
+<text x="1222" y="1324" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  register_file.registers[1..31], data_memory.bank0..3, mmio/uart FSM</text>
+<text x="1222" y="1341" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#3fb950" text-anchor="start">Verified Programs (iverilog -g2012 -f scripts/files.f):</text>
+<text x="1222" y="1358" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#3fb950" text-anchor="start">  1. programs/hazard_test.hex  -&gt; PASS (100% expected registers, LED=0x0028)</text>
+<text x="1222" y="1375" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">     Covers: MEM-&gt;EX, WB-&gt;EX, mixed Fwd, WB-&gt;ID bypass, x0 guard,</text>
+<text x="1222" y="1392" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#8b949e" text-anchor="start">             Load-Use stalls (rs1 &amp; rs2), taken/untaken beq, AUIPC+JALR</text>
+<text x="1222" y="1409" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#3fb950" text-anchor="start">  2. program.hex (lab_demo.s)  -&gt; PASS (UART &quot;RV32I OK!&quot;, Fib(7)=13, 0x000d)</text>
+<text x="1222" y="1426" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#d29922" text-anchor="start">Color Legend:</text>
+<text x="1222" y="1443" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  [Blue] IF   [Purple] ID   [Orange] EX   [Green] MEM   [Pink] WB</text>
+<text x="1222" y="1460" font-family="'JetBrains Mono', 'Cascadia Code', Consolas, monospace" font-size="10.5" font-weight="normal" fill="#e6edf3" text-anchor="start">  [Gold] Pipeline Registers    [Red] Hazard Unit / Redirect / Stall / Flush</text>
+</svg>
