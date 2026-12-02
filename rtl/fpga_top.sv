@@ -2,7 +2,7 @@ module fpga_top (
     input  logic        clk,
     input  logic        btn_reset_raw,
     output logic [15:0] led,
-    output logic [31:0] seg7_digits,
+    // output logic [31:0] seg7_digits,
     output logic        uart_tx_pin
 );
     logic cpu_clk;
