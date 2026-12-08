@@ -2,6 +2,7 @@ module cpu_top (
     input logic clk,
     input logic reset,
 
+    input logic [4:0] gpio_in,
     // External hardware board pins
     output logic [15:0] led,
     output logic [31:0] seg7_digits,
@@ -377,7 +378,7 @@ module cpu_top (
     logic       uart_tx_start;
 
     uart_tx #(
-        .CLK_FREQ(100_000_000),
+        .CLK_FREQ(12_500_000),
         .BAUD_RATE(115_200)
     ) uart_inst (
         .clk(clk),
@@ -396,6 +397,7 @@ module cpu_top (
         .we(mmio_we_mem),
         .be(be_mem),
         .rdata(mmio_rdata_mem),
+        .gpio_in(gpio_in),
         .led(led),
         .seg7_digits(seg7_digits),
         .uart_tx_busy(uart_tx_busy),

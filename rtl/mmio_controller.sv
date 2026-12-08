@@ -9,6 +9,8 @@ module mmio_controller (
     input  logic [3:0]  be,             // byte enables from store_unit
     output logic [31:0] rdata,          // read data back into address_decoder.mmio_rdata
 
+    input  logic [4:0] gpio_in,
+
     // External outputs
     output logic [15:0] led,
     output logic [31:0] seg7_digits,
@@ -18,6 +20,19 @@ module mmio_controller (
     output logic [7:0]  uart_tx_data,   // Byte character to transmit
     output logic        uart_tx_start   // 1-cycle trigger pulse
 );
+
+    logic [4:0] gpio_sync_0;
+    logic [4:0] gpio_sync_1;
+
+    always_ff @(posedge clk) begin // Even though we had debouncers in the fpga_top, it does work on different (high) frequency.
+        if (reset) begin           // So, to pass it clean, we need a synchroniser here too.
+            gpio_sync_0 <= 5'b0;
+            gpio_sync_1 <= 5'b0;
+        end else begin 
+            gpio_sync_0 <= gpio_in;
+            gpio_sync_1 <= gpio_sync_0;
+        end
+    end
 
     // WRITE PATH
     always_ff @(posedge clk or posedge reset) begin
@@ -49,6 +64,7 @@ module mmio_controller (
             32'h8000_0000: rdata = {16'h0000, led};
             32'h8000_0010: rdata = seg7_digits;
             32'h8000_0020: rdata = {31'h0, uart_tx_busy};
+            32'h8000_0030: rdata = {27'h0, gpio_sync_1};
             default:       rdata = 32'h0000_0000;
         endcase
     end

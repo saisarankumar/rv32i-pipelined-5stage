@@ -10,6 +10,7 @@ module cpu_top_tb;
     cpu_top cpu_top_dut (
         .clk(clk),
         .reset(reset),
+        .gpio_in(5'b0),
         .led(led),
         .seg7_digits(seg7_digits),
         .uart_tx_pin(uart_tx_pin)
